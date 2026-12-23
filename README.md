@@ -1,17 +1,37 @@
-# 🤖 AI Resume Screener (RAG Architecture)
+# AI Resume Screener & JD Matcher
 
-An automated candidate filtering and resume evaluation application using **Retrieval-Augmented Generation (RAG)**. This project leverages Google's Gemini 3.5 Flash model and a local FAISS vector database to semantically match resumes against job descriptions.
+Screens a resume against a job description and returns a structured JSON scorecard: fit score, matched skills, missing skills, strengths, gaps, and a hiring recommendation.
 
-## 🚀 Features
-- **PDF Extraction**: Instantly parses and reads resume layout data locally using PyMuPDF.
-- **Dynamic Semantic Search**: Chunks documents and indexes them cleanly inside an in-memory FAISS Vector Database.
-- **Context Extraction**: Queries vector storage dynamically for semantic overlaps between the candidate text and the job criteria.
-- **Automated Grading Engine**: Leverages Gemini 3.5 Flash to extract a structured JSON scorecard highlighting missing skills, matched skills, and an overall fit score.
+## How it works
 
-## 🛠️ Local Installation & Setup
+1. **Extract** — resume PDF text is extracted with PyMuPDF.
+2. **Chunk** — text is split into overlapping chunks (500 characters, 50 overlap).
+3. **Embed & index** — chunks are embedded with Gemini embeddings and indexed in an in-memory FAISS vector store.
+4. **Retrieve** — the job description is used as the query to retrieve the most relevant resume chunks.
+5. **Score** — Gemini evaluates the retrieved evidence against the JD and returns a structured JSON scorecard.
 
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/bandayfarhan/ai-resume-screener.git]
-   (https://github.com/bandayfarhan/ai-resume-screener.git)
-   cd ai-resume-screener
+## API
+
+Flask REST API:
+
+- `GET /health` — health check
+- `POST /screen` — JSON body with resume text + job description
+- `POST /screen-pdf` — multipart PDF upload + job description
+
+## Tech stack
+
+Python · Flask · FAISS · Gemini (embeddings + LLM) · PyMuPDF · LangChain text splitting
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+```
+
+Set your Gemini API key in the notebook configuration, then run the notebook cells to start the API and UI.
+
+## Limitations
+
+- The fit score is LLM-judged from retrieved evidence, not a calibrated probability.
+- The FAISS index is rebuilt per request (fine for single-resume screening; a persistent index is the production step).
+- Scanned/image-only PDFs need OCR, which is not included yet.
